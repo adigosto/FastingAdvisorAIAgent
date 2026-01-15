@@ -1,0 +1,17 @@
+[
+  {
+    "date":"2026-01-08",
+    "fastingHours":17.0,
+    "calories":2448.0,
+    "weight":111.0762927322,
+    "sleepQuality":7,
+    "hungerMorning":3,
+    "hungerEvening":6,
+    "energyLevel":4,
+    "trainingIntensity":8,
+    "weightChange":0.0,
+    "reward":8.0,
+    "meals":null,
+    "context":null
+  }
+]

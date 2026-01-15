@@ -1,0 +1,69 @@
+import requests
+import random
+from datetime import datetime, timedelta
+
+BASE_URL = "http://localhost:8000/api"
+
+def generate_mock_data(days=21):
+    data = []
+    base_date = datetime.now() - timedelta(days=days)
+    
+    for i in range(days):
+        current_date = (base_date + timedelta(days=i)).strftime('%Y-%m-%d')
+        
+        # Phase 1: Days 1-7 (Struggling)
+        if i < 7:
+            fasting = 20 if i % 2 == 0 else 18
+            energy = 4 + random.randint(0, 2)
+            hunger = 7 + random.randint(0, 2)
+        # Phase 2: Days 8-14 (Adjusting)
+        elif i < 14:
+            fasting = 18 if i % 2 == 0 else 16
+            energy = 6 + random.randint(0, 1)
+            hunger = 5 + random.randint(0, 1)
+        # Phase 3: Days 15-21 (Optimized)
+        else:
+            fasting = 16
+            energy = 8 + random.randint(0, 2)
+            hunger = 2 + random.randint(0, 2)
+
+        day = {
+            "date": current_date,
+            "fastingHours": fasting,
+            "meals": [{"protein": 40 + i, "carbs": 50, "fats": 30}], # Increasing protein
+            "calories": 2000 + (random.randint(-200, 200)),
+            "weight": 85.0 - (i * 0.15), 
+            "sleepQuality": 6 + (1 if i > 10 else 0) + (1 if i > 18 else 0),
+            "hungerMorning": hunger,
+            "hungerEvening": hunger + 1,
+            "energyLevel": energy,
+            "trainingIntensity": 7 if i % 2 == 0 else 0,
+            "weightChange": -0.1
+        }
+        data.append(day)
+    return data
+
+def seed_memory():
+    # Clear memory first
+    import os
+    if os.path.exists('memory.json'):
+        with open('memory.json', 'w') as f:
+            f.write('[]')
+
+    print(f"🌱 Generating 21 days of trended data...")
+    mock_days = generate_mock_data(21)
+    
+    success_count = 0
+    for day in mock_days:
+        try:
+            response = requests.post(f"{BASE_URL}/learn", json=day)
+            if response.status_code == 200:
+                success_count += 1
+        except Exception as e:
+            print(f"❌ Server error: {e}")
+            break
+
+    print(f"🎉 Agent memory seeded with {success_count} days.")
+
+if __name__ == "__main__":
+    seed_memory()

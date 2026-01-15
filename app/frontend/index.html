@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="hr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Meal & Fasting Advisor</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title-container">
+                    <i data-lucide="brain" class="icon-large text-indigo"></i>
+                    <h1>Smart Meal & Fasting Advisor</h1>
+                </div>
+                <p class="header-subtitle">Inteligentni agent za optimizaciju intermittent fastinga</p>
+            </header>
+
+            <!-- Navigation -->
+            <nav class="app-nav">
+                <button id="nav-input" class="nav-btn active">Unos podataka</button>
+                <button id="nav-results" class="nav-btn" disabled>Preporuke agenta</button>
+                <button id="nav-memory" class="nav-btn" disabled>Memorija agenta</button>
+            </nav>
+
+            <!-- Views Container -->
+            <main id="main-content">
+                <!-- Input View -->
+                <div id="view-input" class="view-section">
+                    <!-- Daily Data Card -->
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i data-lucide="calendar" class="icon-medium"></i>
+                            Današnji podaci
+                        </h2>
+
+                        <div class="grid-2-col">
+                            <div class="input-group">
+                                <label>Dužina posta (sati): <span id="val-fasting">16</span>h</label>
+                                <input type="range" id="in-fasting" min="12" max="24" value="16">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Intenzitet treninga: <span id="val-training">0</span>/10</label>
+                                <input type="range" id="in-training" min="0" max="10" value="0">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Glad ujutro: <span id="val-hunger-morning">5</span>/10</label>
+                                <input type="range" id="in-hunger-morning" min="1" max="10" value="5">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Glad uveče: <span id="val-hunger-evening">5</span>/10</label>
+                                <input type="range" id="in-hunger-evening" min="1" max="10" value="5">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Nivo energije: <span id="val-energy">5</span>/10</label>
+                                <input type="range" id="in-energy" min="1" max="10" value="5">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Unos kalorija (kcal): <span id="val-calories">0</span></label>
+                                <input type="range" id="in-calories" min="0" max="4000" step="50" value="0">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Težina (kg): <span id="val-weight-abs">80</span>kg</label>
+                                <input type="number" id="in-weight-abs" min="40" max="150" step="0.1" value="80"
+                                    class="input-number">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Kvalitet sna: <span id="val-sleep">7</span>/10</label>
+                                <input type="range" id="in-sleep" min="1" max="10" value="7">
+                            </div>
+
+                            <div class="input-group">
+                                <label>Promjena težine (kg): <span id="val-weight">0</span></label>
+                                <input type="range" id="in-weight" min="-1" max="1" step="0.1" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Meals Card -->
+                    <div class="card">
+                        <div class="card-header-row">
+                            <h2 class="card-title">
+                                <i data-lucide="utensils" class="icon-medium"></i>
+                                Obroci danas
+                            </h2>
+                            <button id="btn-add-meal" class="btn-success">+ Dodaj obrok</button>
+                        </div>
+
+                        <div id="meals-container" class="meals-list">
+                            <p class="empty-text">Nema unesenih obroka</p>
+                        </div>
+
+                        <div id="macros-summary" class="macros-box hidden">
+                            <h3>Ukupno makronutrijenti</h3>
+                            <div class="macros-row">
+                                <div><span class="font-medium">Proteini:</span> <span id="total-protein">0</span>g</div>
+                                <div><span class="font-medium">UH:</span> <span id="total-carbs">0</span>g</div>
+                                <div><span class="font-medium">Masti:</span> <span id="total-fats">0</span>g</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-row-gap mb-4">
+                        <button id="btn-pre-fill" class="btn-secondary">
+                            <i data-lucide="copy" class="icon-small"></i> Automatski popuni
+                        </button>
+                    </div>
+
+                    <button id="btn-run-agent" class="btn-primary-large">
+                        <i data-lucide="zap" class="icon-medium"></i>
+                        Pokreni Agent Ciklus (Sense → Think → Act → Learn)
+                    </button>
+                </div>
+
+                <!-- Results View -->
+                <div id="view-results" class="view-section hidden">
+                    <div class="card">
+                        <h2 class="card-title">Agent analiza & Status učenja</h2>
+
+                        <!-- Learning Status Box -->
+                        <div class="learning-status-container mb-6">
+                            <div class="status-header">
+                                <span class="status-label">Status učenja agenta</span>
+                                <span id="res-stage-badge" class="badge badge-indigo">Analiza...</span>
+                            </div>
+                            <div class="status-progress-bar">
+                                <div id="res-learning-progress" class="status-progress-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="status-footer">
+                                <span id="res-learning-text">Prikupljanje podataka (0/21 dan)</span>
+                            </div>
+                        </div>
+
+                        <div class="grid-3-col">
+                            <div class="stat-box-refined">
+                                <span class="stat-label">Pouzdanost</span>
+                                <span class="stat-value" id="res-confidence">-</span>
+                            </div>
+                            <div class="stat-box-refined">
+                                <span class="stat-label">Konstitentnost</span>
+                                <span class="stat-value" id="res-consistency">-</span>
+                            </div>
+                            <div class="stat-box-refined">
+                                <span class="stat-label">Metabolička adapt.</span>
+                                <span class="stat-value" id="res-metabolic">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i data-lucide="trending-up" class="icon-medium"></i>
+                            Preporuke agenta
+                        </h2>
+                        <div id="recommendations-list" class="recommendations-container">
+                            <!-- Recommendations will be injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory View -->
+                <div id="view-memory" class="view-section hidden">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i data-lucide="brain" class="icon-medium"></i>
+                            Memorija i AI Uvidi
+                        </h2>
+
+                        <div id="insights-container" class="insights-grid mb-6">
+                            <!-- AI Insights will be injected here -->
+                        </div>
+
+                        <div class="stat-box bg-indigo mb-6">
+                            <div class="stat-label">Ukupno dana u memoriji</div>
+                            <div class="stat-value text-indigo" id="mem-total-days">0</div>
+                        </div>
+
+                        <h3 class="section-subtitle">Kriva učenja (Nagrada kroz vrijeme)</h3>
+                        <div id="learning-curve-container" class="learning-curve-card mb-6">
+                            <!-- Learning curve chart will be injected here -->
+                        </div>
+
+                        <h3 class="section-subtitle">Naučeni obrasci</h3>
+                        <div id="patterns-list" class="patterns-container">
+                            <p class="empty-text">Još nema dovoljno podataka za obrasce</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
